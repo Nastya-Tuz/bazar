@@ -25,7 +25,7 @@ npm run lint      # перевірка коду (oxlint + eslint)
 
 | Адреса       | Сторінка                                           |
 | ------------ | -------------------------------------------------- |
-| `#/`         | Головна: опис, «Як це працює», категорії, заклик   |
+| `#/`         | Головна: пошук, категорії, свіжі оголошення        |
 | `#/shop`     | Магазин: пошук, фільтр, сортування, картки товарів |
 | `#/product/:id` | Сторінка товару                                 |
 | `#/create`   | Нове оголошення                                    |
@@ -40,7 +40,7 @@ npm run lint      # перевірка коду (oxlint + eslint)
 | Вимога | Як зроблено | Файли |
 | --- | --- | --- |
 | Каталог ≥ 8 товарів, дані через `fetch`, стани завантаження й помилки | 16 товарів (назва, ціна, фото, категорія, місто, стан) у `public/products.json`; Pinia-сховище завантажує їх через `fetch`, має стани `loading` / `ready` / `error` і кнопку «Спробувати ще раз» | `public/products.json`, `src/stores/catalog.js`, `src/views/ShopView.vue` |
-| Фільтр за категорією і пошук за назвою через `computed` | `filtered` і `visible` — computed-властивості; пошук із затримкою 250 мс (`refDebounced`), фільтри дублюються в адресі (`?category=…&q=…`) | `src/views/ShopView.vue`, `src/components/CatalogToolbar.vue` |
+| Фільтр за категорією і пошук за назвою через `computed` | `filtered` і `visible` — computed-властивості; пошук із затримкою 250 мс (`refDebounced`), є ще фільтр за містом; фільтри дублюються в адресі (`?category=…&city=…&q=…`) | `src/views/ShopView.vue`, `src/components/CatalogToolbar.vue` |
 | Кошик: додати, змінити кількість, видалити; лічильник і сума оновлюються одразу | Pinia-сховище `cart` з діями `add`, `increment`, `decrement`, `remove`, `clear` і computed `count`, `subtotal`, `discount`, `total`; лічильник у шапці | `src/stores/cart.js`, `src/components/AppHeader.vue`, `src/views/CartView.vue` |
 | Щонайменше два власні компоненти (props + emit) | `ProductCard` (props `product`, `inCart`; подія `add`), `CartItem` (props `item`; події `increment`, `decrement`, `remove`), `QtyStepper`, `CatalogToolbar` (`v-model:search` / `category` / `sort`), `PromoForm`, `PhotoUpload`, `CartSummary`, `EmptyState`, `FormField` | `src/components/` |
 | Кошик зберігається в localStorage через `watch` | `watch([items, promoCode], …, { deep: true })` записує кошик після кожної зміни; при старті дані читаються й перевіряються; зміни з іншої вкладки підхоплюються | `src/stores/cart.js` |
@@ -54,6 +54,15 @@ npm run lint      # перевірка коду (oxlint + eslint)
   згода з умовами. Помилки показуються після виходу з поля, курсор переходить до першого
   неправильного поля (`src/views/CheckoutView.vue`, `src/utils/validation.js`).
 - **Сортування** — спочатку нові, дешевші, дорожчі, за назвою (`src/views/ShopView.vue`).
+- **Головна в стилі OLX** (`src/views/HomeView.vue`):
+  - великий пошук із вибором міста: приклади запитів у полі змінюються з анімацією,
+    під час набору — живі підказки з каталогу (фото, назва з виділеним збігом, ціна,
+    категорія), керування з клавіатури ↑ ↓ Enter Esc, рядок «Показати всі N результатів»;
+    під полем — популярні запити й лічильник «16 оголошень · 12 міст»
+    (`src/components/HeroSearch.vue`);
+  - кольорові кружечки категорій із кількістю оголошень (на телефоні — стрічка з прокруткою);
+  - вісім свіжих оголошень із кнопкою «У кошик»;
+  - коротке «Як це працює» в один рядок і заклик створити оголошення.
 - **Промокоди** — знижка у відсотках або фіксована сума, з мінімальною сумою замовлення;
   код зберігається разом із кошиком (`src/data/promo.js`, `src/components/PromoForm.vue`).
 - **Робоча форма «Оголошення»** — перевірка полів (vee-validate + zod), фото зменшується
