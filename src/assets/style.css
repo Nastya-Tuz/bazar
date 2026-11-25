@@ -1186,6 +1186,21 @@ textarea.input {
   transform: scale(1.04);
 }
 
+/* фото будь-яких пропорцій (зокрема завантажене у формі оголошення) заповнює рамку 4:3:
+   картинка лежить на всю площу блоку, а object-fit: cover обрізає зайве по краях */
+.card__img,
+.product__img,
+.cart-item__img {
+  position: relative;
+}
+
+.card__img img,
+.product__img img,
+.cart-item__img img {
+  position: absolute;
+  inset: 0;
+}
+
 /* плашка «Новий» у куті фото */
 .card__badge {
   position: absolute;
