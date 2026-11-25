@@ -1,7 +1,15 @@
-<script setup></script>
+<script setup>
+import AppHeader from '@/components/AppHeader.vue'
+import AppFooter from '@/components/AppFooter.vue'
+</script>
 
 <template>
+  <AppHeader />
+
+  <!-- вміст сторінки підставляє vue-router -->
   <main>
-    <h1>Базар</h1>
+    <RouterView />
   </main>
+
+  <AppFooter />
 </template>
