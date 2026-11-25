@@ -1,6 +1,8 @@
 import { ref, computed, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useEventListener } from '@vueuse/core'
+import { PROMO_CODES, calcDiscount } from '@/data/promo'
+import { formatPrice } from '@/utils/format'
 
 // найбільша кількість одного товару в кошику
 export const MAX_QTY = 10
@@ -26,9 +28,10 @@ function readSaved() {
     const data = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
     return {
       items: Array.isArray(data?.items) ? data.items.filter(isValidItem) : [],
+      promoCode: PROMO_CODES[data?.promoCode] ? data.promoCode : '',
     }
   } catch {
-    return { items: [] }
+    return { items: [], promoCode: '' }
   }
 }
 
@@ -38,15 +41,17 @@ function readSaved() {
 export const useCartStore = defineStore('cart', () => {
   const saved = readSaved()
   const items = ref(saved.items)
+  // застосований промокод ('' — немає)
+  const promoCode = ref(saved.promoCode)
 
   // ===== ЗБЕРЕЖЕННЯ =====
-  // будь-яка зміна кошика (додали, змінили кількість, видалили) → localStorage;
-  // deep: true — щоб спрацьовувало і на зміну qty всередині позиції
+  // будь-яка зміна кошика (додали, змінили кількість, видалили, ввели промокод)
+  // → localStorage; deep: true — щоб спрацьовувало і на зміну qty всередині позиції
   watch(
-    items,
-    (value) => {
+    [items, promoCode],
+    ([itemsValue, code]) => {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ items: value }))
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ items: itemsValue, promoCode: code }))
       } catch {
         // сховище недоступне (приватний режим, переповнення) — кошик працює й без нього
       }
@@ -56,7 +61,10 @@ export const useCartStore = defineStore('cart', () => {
 
   // кошик змінили в іншій вкладці — підтягуємо ті самі дані сюди
   useEventListener(window, 'storage', (event) => {
-    if (event.key === STORAGE_KEY) items.value = readSaved().items
+    if (event.key !== STORAGE_KEY) return
+    const fresh = readSaved()
+    items.value = fresh.items
+    promoCode.value = fresh.promoCode
   })
 
   // кількість товарів (з урахуванням штук) — для лічильника в шапці
@@ -67,6 +75,38 @@ export const useCartStore = defineStore('cart', () => {
   )
   const isEmpty = computed(() => items.value.length === 0)
 
+  // ===== ПРОМОКОД =====
+  const promo = computed(() => PROMO_CODES[promoCode.value] ?? null)
+  const discount = computed(() => calcDiscount(promo.value, subtotal.value))
+  // підсумок до сплати — оновлюється одразу після будь-якої зміни
+  const total = computed(() => subtotal.value - discount.value)
+  // код застосовано, але сума замовлення стала меншою за поріг
+  const promoWarning = computed(() =>
+    promo.value && discount.value === 0 && promo.value.minTotal
+      ? `Промокод діє для замовлень від ${formatPrice(promo.value.minTotal)}`
+      : '',
+  )
+
+  function applyPromo(raw) {
+    const code = raw.trim().toUpperCase()
+    if (!code) return { ok: false, message: 'Введіть промокод' }
+    const found = PROMO_CODES[code]
+    if (!found) return { ok: false, message: 'Такого промокоду не існує' }
+    if (subtotal.value < (found.minTotal ?? 0)) {
+      return {
+        ok: false,
+        message: `Цей промокод діє для замовлень від ${formatPrice(found.minTotal)}`,
+      }
+    }
+    promoCode.value = code
+    return { ok: true, message: `Промокод ${code} застосовано: ${found.label}` }
+  }
+
+  function removePromo() {
+    promoCode.value = ''
+  }
+
+  // ===== ДІЇ З ТОВАРАМИ =====
   function find(id) {
     return items.value.find((item) => item.id === id)
   }
@@ -107,15 +147,24 @@ export const useCartStore = defineStore('cart', () => {
     items.value = items.value.filter((item) => item.id !== id)
   }
 
+  // повне очищення (кнопка в кошику або після оформлення замовлення)
   function clear() {
     items.value = []
+    promoCode.value = ''
   }
 
   return {
     items,
+    promoCode,
     count,
     subtotal,
+    discount,
+    total,
     isEmpty,
+    promo,
+    promoWarning,
+    applyPromo,
+    removePromo,
     quantityOf,
     add,
     increment,

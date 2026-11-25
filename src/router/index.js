@@ -33,6 +33,12 @@ const router = createRouter({
       component: () => import('@/views/CartView.vue'),
       meta: { title: 'Кошик' },
     },
+    {
+      path: '/checkout',
+      name: 'checkout',
+      component: () => import('@/views/CheckoutView.vue'),
+      meta: { title: 'Оформлення замовлення' },
+    },
     // невідома адреса — на головну
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
