@@ -19,17 +19,19 @@ const router = useRouter()
 // посилання з головної та кнопка «назад»
 const search = ref(route.query.q ?? '')
 const category = ref(route.query.category ?? '')
+const city = ref(route.query.city ?? '')
 const sort = ref(route.query.sort ?? 'new')
 
 // пошук спрацьовує через 250 мс після останнього натискання клавіші
 const debouncedSearch = refDebounced(search, 250)
 
-// фільтрація за категорією та назвою — лише через computed, без перезавантаження
+// фільтрація за категорією, містом і назвою — лише через computed, без перезавантаження
 const filtered = computed(() => {
   const query = debouncedSearch.value.trim().toLowerCase()
   return catalog.products.filter(
     (p) =>
       (!category.value || p.category === category.value) &&
+      (!city.value || p.city === city.value) &&
       (!query || p.title.toLowerCase().includes(query)),
   )
 })
@@ -55,18 +57,20 @@ const resultsText = computed(
     pluralize(visible.value.length, { one: 'оголошення', few: 'оголошення', many: 'оголошень' }),
 )
 
-const hasFilters = computed(() => Boolean(search.value || category.value))
+const hasFilters = computed(() => Boolean(search.value || category.value || city.value))
 
 function resetFilters() {
   search.value = ''
   category.value = ''
+  city.value = ''
 }
 
 // фільтри → адреса сторінки (replace, щоб не засмічувати історію)
-watch([debouncedSearch, category, sort], ([q, cat, s]) => {
+watch([debouncedSearch, category, city, sort], ([q, cat, c, s]) => {
   const query = {}
   if (q) query.q = q
   if (cat) query.category = cat
+  if (c) query.city = c
   if (s !== 'new') query.sort = s
   router.replace({ query })
 })
@@ -77,6 +81,7 @@ watch(
   (q) => {
     if ((q.q ?? '') !== debouncedSearch.value) search.value = q.q ?? ''
     category.value = q.category ?? ''
+    city.value = q.city ?? ''
     sort.value = q.sort ?? 'new'
   },
 )
@@ -92,7 +97,13 @@ onMounted(() => catalog.load())
       <p class="page-head__text">Свіжі оголошення від користувачів Базару.</p>
     </div>
 
-    <CatalogToolbar v-model:search="search" v-model:category="category" v-model:sort="sort" />
+    <CatalogToolbar
+      v-model:search="search"
+      v-model:category="category"
+      v-model:city="city"
+      v-model:sort="sort"
+      :cities="catalog.cities"
+    />
 
     <!-- стан: завантаження -->
     <div v-if="catalog.isLoading" class="state" role="status">
@@ -115,7 +126,7 @@ onMounted(() => catalog.load())
       v-else-if="visible.length === 0"
       icon="🔍"
       title="Нічого не знайдено"
-      text="Спробуйте іншу назву або оберіть усі категорії."
+      text="Спробуйте іншу назву, місто або категорію."
     >
       <button v-if="hasFilters" type="button" class="btn btn--ghost" @click="resetFilters">
         Скинути фільтри

@@ -6,10 +6,13 @@ import { CATEGORY_NAMES } from '@/data/categories'
 defineProps({
   search: { type: String, default: '' },
   category: { type: String, default: '' },
+  city: { type: String, default: '' },
   sort: { type: String, default: 'new' },
+  // список міст для вибору (рахується з каталогу)
+  cities: { type: Array, default: () => [] },
 })
 
-const emit = defineEmits(['update:search', 'update:category', 'update:sort'])
+const emit = defineEmits(['update:search', 'update:category', 'update:city', 'update:sort'])
 
 const SORT_OPTIONS = [
   { value: 'new', label: 'Спочатку нові' },
@@ -20,7 +23,7 @@ const SORT_OPTIONS = [
 </script>
 
 <template>
-  <!-- пошук, фільтр і сортування -->
+  <!-- пошук, фільтри та сортування -->
   <div class="toolbar">
     <input
       class="input toolbar__search"
@@ -38,6 +41,15 @@ const SORT_OPTIONS = [
     >
       <option value="">Усі категорії</option>
       <option v-for="name in CATEGORY_NAMES" :key="name" :value="name">{{ name }}</option>
+    </select>
+    <select
+      class="input toolbar__select"
+      aria-label="Місто"
+      :value="city"
+      @change="emit('update:city', $event.target.value)"
+    >
+      <option value="">Вся Україна</option>
+      <option v-for="name in cities" :key="name" :value="name">{{ name }}</option>
     </select>
     <select
       class="input toolbar__select"

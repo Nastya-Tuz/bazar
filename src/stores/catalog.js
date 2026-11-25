@@ -11,6 +11,10 @@ export const useCatalogStore = defineStore('catalog', () => {
   const listings = useLocalStorage('bazar-listings', [])
   // спільний список: спершу власні оголошення, далі товари з products.json
   const products = computed(() => [...listings.value, ...loaded.value])
+  // міста з оголошень (без повторів, за абеткою) — для фільтра й пошуку на головній
+  const cities = computed(() =>
+    [...new Set(products.value.map((p) => p.city))].sort((a, b) => a.localeCompare(b, 'uk')),
+  )
 
   // стан завантаження: idle → loading → ready | error
   const status = ref('idle')
@@ -73,6 +77,7 @@ export const useCatalogStore = defineStore('catalog', () => {
   return {
     products,
     listings,
+    cities,
     status,
     error,
     isLoading,
