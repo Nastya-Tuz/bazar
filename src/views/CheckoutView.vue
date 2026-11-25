@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { useCartStore } from '@/stores/cart'
 import { formatPrice } from '@/utils/format'
 import { phoneSchema, lazyValidation } from '@/utils/validation'
+import { celebrate } from '@/utils/confetti'
 import CartSummary from '@/components/CartSummary.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import FormField from '@/components/FormField.vue'
@@ -109,6 +110,8 @@ const onSubmit = handleSubmit(
     }
     cart.clear()
     window.scrollTo({ top: 0, behavior: 'smooth' })
+    // святковий залп конфеті на екрані подяки
+    celebrate()
   },
   async () => {
     await nextTick()
