@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 import { useCatalogStore } from '@/stores/catalog'
 import { CATEGORY_NAMES } from '@/data/categories'
-import { formatPrice } from '@/utils/format'
+import ProductCard from '@/components/ProductCard.vue'
 
 const catalog = useCatalogStore()
 
@@ -49,19 +49,7 @@ onMounted(() => catalog.load())
 
     <!-- сітка карток -->
     <section v-else class="grid">
-      <article v-for="product in catalog.products" :key="product.id" class="card">
-        <div class="card__img">
-          <img :src="product.imageSmall" :alt="product.alt" loading="lazy">
-        </div>
-        <div class="card__body">
-          <span class="card__tag">{{ product.category }}</span>
-          <h3 class="card__title">{{ product.title }}</h3>
-          <p class="card__meta">{{ product.city }}</p>
-          <div class="card__footer">
-            <span class="card__price">{{ formatPrice(product.price) }}</span>
-          </div>
-        </div>
-      </article>
+      <ProductCard v-for="product in catalog.products" :key="product.id" :product="product" />
     </section>
   </div>
 </template>

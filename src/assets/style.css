@@ -773,6 +773,111 @@ textarea.input {
   to { transform: rotate(360deg); }
 }
 
+/* ---------- 18. Картка товару: доповнення для фото ---------- */
+.card__img {
+  position: relative;
+  overflow: hidden;
+}
+
+.card__img img {
+  transition: transform 0.3s;
+}
+
+.card:hover .card__img img {
+  transform: scale(1.04);
+}
+
+/* плашка «Новий» у куті фото */
+.card__badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+}
+
+.card__link:hover {
+  color: var(--blue);
+}
+
+/* ---------- 19. Сторінка товару ---------- */
+.back-link {
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.back-link:hover {
+  color: var(--blue-dark);
+}
+
+.product {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 40px;
+  align-items: start;
+  padding-bottom: 72px;
+}
+
+.product__img {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-l);
+  background: linear-gradient(135deg, var(--sky), #cfe0ff);
+  font-size: 120px;
+}
+
+.product__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product__info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 32px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow);
+}
+
+.product__title {
+  font-size: clamp(26px, 3.4vw, 34px);
+  line-height: 1.2;
+  color: var(--navy);
+  letter-spacing: -0.02em;
+}
+
+.product__price {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--blue);
+}
+
+.product__meta {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+}
+
+.product__meta b {
+  color: var(--navy);
+}
+
+.product__text {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
 /* ==========================================================
    АДАПТИВ
    ========================================================== */
@@ -782,6 +887,7 @@ textarea.input {
   .hero__inner { grid-template-columns: 1fr; }
   .hero__stack { display: none; }
   .create      { grid-template-columns: 1fr; }
+  .product     { grid-template-columns: 1fr; gap: 24px; }
 }
 
 @media (max-width: 640px) {
@@ -791,6 +897,7 @@ textarea.input {
   .steps         { grid-template-columns: 1fr; }
   .grid          { grid-template-columns: 1fr; }
   .form          { padding: 22px; }
+  .product__info { padding: 22px; }
   .form__row     { grid-template-columns: 1fr; gap: 0; }
   .choices       { flex-direction: column; }
   .toolbar__select { flex: 1 1 100%; }

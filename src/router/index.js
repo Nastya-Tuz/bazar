@@ -15,6 +15,13 @@ const router = createRouter({
       meta: { title: 'Магазин' },
     },
     {
+      path: '/product/:id',
+      name: 'product',
+      component: () => import('@/views/ProductView.vue'),
+      props: true,
+      meta: { title: 'Оголошення' },
+    },
+    {
       path: '/create',
       name: 'create',
       component: () => import('@/views/CreateView.vue'),
