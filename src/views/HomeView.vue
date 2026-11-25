@@ -66,18 +66,9 @@ const freshProducts = computed(() =>
 )
 
 const steps = [
-  {
-    title: 'Створіть оголошення',
-    text: 'Додайте фото, опис і ціну в простій формі — це займає кілька хвилин.',
-  },
-  {
-    title: 'Покупці знайдуть вас',
-    text: 'Ваш товар з’явиться у магазині поруч з іншими пропозиціями.',
-  },
-  {
-    title: 'Домовтесь про угоду',
-    text: 'Покупець напише або зателефонує, і ви обираєте зручний спосіб передачі.',
-  },
+  { title: 'Створіть оголошення', text: 'Фото, опис і ціна — за кілька хвилин.' },
+  { title: 'Покупці знайдуть вас', text: 'Товар одразу з’явиться в магазині й на головній.' },
+  { title: 'Домовтесь про угоду', text: 'Зручний спосіб передачі обираєте ви.' },
 ]
 </script>
 
@@ -204,25 +195,22 @@ const steps = [
     </div>
   </section>
 
-  <!-- ===== ЯК ЦЕ ПРАЦЮЄ ===== -->
+  <!-- ===== ЯК ЦЕ ПРАЦЮЄ + ЗАКЛИК ДО ДІЇ ===== -->
   <section class="section section--white">
     <div class="container">
       <h2 class="section__title">Як це працює</h2>
-      <p class="section__lead">Від ідеї до першої угоди — три простих кроки.</p>
 
-      <div class="steps">
-        <div v-for="(step, i) in steps" :key="step.title" class="step">
-          <div class="step__num">{{ i + 1 }}</div>
-          <h3 class="step__title">{{ step.title }}</h3>
-          <p class="step__text">{{ step.text }}</p>
-        </div>
-      </div>
-    </div>
-  </section>
+      <!-- три кроки в один рядок — коротко, без великих карток -->
+      <ol class="steps steps--compact">
+        <li v-for="(step, i) in steps" :key="step.title" class="step step--compact">
+          <span class="step__num">{{ i + 1 }}</span>
+          <div>
+            <h3 class="step__title">{{ step.title }}</h3>
+            <p class="step__text">{{ step.text }}</p>
+          </div>
+        </li>
+      </ol>
 
-  <!-- ===== ЗАКЛИК ДО ДІЇ ===== -->
-  <section class="section">
-    <div class="container">
       <div class="cta">
         <h2 class="cta__title">Є річ, якою ви вже не користуєтесь?</h2>
         <p class="cta__text">Дайте їй друге життя — розмістіть оголошення безкоштовно.</p>

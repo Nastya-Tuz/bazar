@@ -657,6 +657,39 @@ textarea:focus-visible {
   color: var(--muted);
 }
 
+/* ---------- 8а. Компактні кроки перед закликом до дії ---------- */
+.steps--compact {
+  gap: 16px;
+  margin: 8px 0 32px;
+  list-style: none;
+}
+
+.step--compact {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: var(--radius-m);
+}
+
+.step--compact .step__num {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 0;
+  font-size: 16px;
+}
+
+.step--compact .step__title {
+  font-size: 16px;
+  margin-bottom: 2px;
+}
+
+.step--compact .step__text {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 /* ---------- 9. Що можна знайти (категорії-кружечки, як на OLX) ---------- */
 .categories {
   display: grid;
