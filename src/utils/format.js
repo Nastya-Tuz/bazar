@@ -20,7 +20,10 @@ export function assetUrl(path) {
 // українські форми множини: 1 оголошення, 3 оголошення, 5 оголошень
 const pluralRules = new Intl.PluralRules('uk-UA')
 
+export function pluralWord(count, forms) {
+  return forms[pluralRules.select(count)] ?? forms.many
+}
+
 export function pluralize(count, forms) {
-  const rule = pluralRules.select(count)
-  return `${count} ${forms[rule] ?? forms.many}`
+  return `${count} ${pluralWord(count, forms)}`
 }

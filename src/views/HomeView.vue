@@ -1,13 +1,43 @@
 <script setup>
-import { CATEGORIES } from '@/data/categories'
-import { assetUrl } from '@/utils/format'
+import { computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { useCatalogStore } from '@/stores/catalog'
+import { CATEGORIES, categoryIcon } from '@/data/categories'
+import { formatPrice, pluralWord } from '@/utils/format'
+import HeroSearch from '@/components/HeroSearch.vue'
 
-// декоративна стопка карток у героя — тепер зі справжніми фото товарів
-const heroCards = [
-  { image: 'img/headphones-400.jpg', title: 'Навушники', price: '1 200 ₴' },
-  { image: 'img/bicycle-400.jpg', title: 'Міський велосипед', price: '6 500 ₴' },
-  { image: 'img/books-400.jpg', title: 'Набір книг', price: '450 ₴' },
-]
+const catalog = useCatalogStore()
+const router = useRouter()
+
+onMounted(() => catalog.load())
+
+// ===== ГЕРОЙ =====
+// швидкі запити під полем пошуку
+const POPULAR = ['велосипед', 'навушники', 'гітара', 'кросівки', 'намет']
+
+// пошук → магазин із застосованими назвою та містом
+function onSearch({ q, city }) {
+  const query = {}
+  if (q) query.q = q
+  if (city) query.city = city
+  router.push({ path: '/shop', query })
+}
+
+function openProduct(product) {
+  router.push({ name: 'product', params: { id: product.id } })
+}
+
+// «жива» стопка праворуч: три найсвіжіші оголошення (без фото — емодзі категорії)
+const heroCards = computed(() =>
+  [...catalog.products].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3),
+)
+
+const listingsWord = computed(() =>
+  pluralWord(catalog.products.length, { one: 'оголошення', few: 'оголошення', many: 'оголошень' }),
+)
+const citiesWord = computed(() =>
+  pluralWord(catalog.cities.length, { one: 'місто', few: 'міста', many: 'міст' }),
+)
 
 const steps = [
   {
@@ -26,32 +56,66 @@ const steps = [
 </script>
 
 <template>
-  <!-- ===== ГЕРОЙ: опис сайту ===== -->
+  <!-- ===== ГЕРОЙ: великий пошук ===== -->
   <section class="hero">
     <div class="container hero__inner">
       <div class="hero__content">
-        <h1 class="hero__title">Купуйте й продавайте речі поруч із вами</h1>
+        <h1 class="hero__title">Знайдіть потрібне поруч із вами</h1>
         <p class="hero__text">
-          Базар — це майданчик, де кожен може виставити на продаж власний товар або знайти
-          потрібну річ за чесною ціною. Без складної реєстрації та прихованих комісій.
+          Речі від людей з усієї України за чесною ціною — без комісій і складної реєстрації.
         </p>
-        <div class="hero__actions">
-          <RouterLink to="/shop" class="btn btn--primary">Дивитись товари</RouterLink>
-          <RouterLink to="/create" class="btn btn--ghost">Створити оголошення</RouterLink>
+
+        <HeroSearch
+          :products="catalog.products"
+          :cities="catalog.cities"
+          @search="onSearch"
+          @open="openProduct"
+        />
+
+        <div class="hero__chips">
+          <span class="hero__chips-label">Популярне:</span>
+          <RouterLink
+            v-for="q in POPULAR"
+            :key="q"
+            :to="{ path: '/shop', query: { q } }"
+            class="chip"
+          >
+            {{ q }}
+          </RouterLink>
         </div>
+
+        <!-- жива статистика: числа прокручуються, щойно завантажиться каталог -->
+        <p class="hero__stat">
+          <RollingNumber :value="catalog.products.length" :currency="false" />
+          {{ listingsWord }} ·
+          <RollingNumber :value="catalog.cities.length" :currency="false" />
+          {{ citiesWord }}
+        </p>
       </div>
 
-      <!-- декоративна стопка карток -->
-      <div class="hero__stack" aria-hidden="true">
-        <div v-for="card in heroCards" :key="card.title" class="mini-card">
+      <!-- стопка карток: найсвіжіші оголошення, що м'яко «плавають» -->
+      <div class="hero__stack">
+        <RouterLink
+          v-for="card in heroCards"
+          :key="card.id"
+          :to="{ name: 'product', params: { id: card.id } }"
+          class="mini-card"
+        >
           <div class="mini-card__icon">
-            <img :src="assetUrl(card.image)" alt="" width="56" height="56">
+            <img
+              v-if="card.image"
+              :src="card.imageSmall || card.image"
+              alt=""
+              width="56"
+              height="56"
+            >
+            <template v-else>{{ categoryIcon(card.category) }}</template>
           </div>
           <div>
             <p class="mini-card__title">{{ card.title }}</p>
-            <p class="mini-card__price">{{ card.price }}</p>
+            <p class="mini-card__price">{{ formatPrice(card.price) }}</p>
           </div>
-        </div>
+        </RouterLink>
       </div>
     </div>
   </section>

@@ -329,6 +329,297 @@ textarea:focus-visible {
   color: var(--blue);
 }
 
+/* ---------- 7а. «Живі» міні-картки: м'яко плавають, ведуть на товар ---------- */
+/* ліва колонка ширша, ніж у першій лабі: у ній тепер великий пошук */
+.hero__inner {
+  grid-template-columns: 1.3fr 0.7fr;
+}
+
+.mini-card {
+  animation: float 6s ease-in-out infinite;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+/* колонка вужча — картки не повинні вилазити за її межі */
+.mini-card {
+  width: min(290px, calc(100% - 40px));
+}
+
+.mini-card:nth-child(2) { left: 40px; animation-delay: -2s; }
+.mini-card:nth-child(3) { animation-delay: -4s; }
+
+.mini-card:hover {
+  border-color: var(--blue);
+  box-shadow: 0 16px 40px rgba(11, 42, 91, 0.18);
+}
+
+.mini-card > div:last-child {
+  min-width: 0;
+}
+
+.mini-card__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes float {
+  50% { transform: translateY(-10px); }
+}
+
+/* ---------- 7б. Великий пошук (як на OLX) ---------- */
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  background: var(--white);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 10px 30px rgba(30, 111, 255, 0.18);
+}
+
+.search__field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.search__icon {
+  position: absolute;
+  left: 14px;
+  width: 22px;
+  height: 22px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.search__input {
+  width: 100%;
+  min-width: 0;
+  padding: 14px 12px 14px 46px;
+  font: inherit;
+  font-size: 17px;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-m);
+}
+
+/* фокус показує вся рамка пошуку (.search:focus-within) */
+.search__input:focus-visible {
+  outline: none;
+}
+
+/* власна підказка поверх порожнього поля */
+.search__placeholder {
+  position: absolute;
+  left: 46px;
+  right: 8px;
+  display: flex;
+  gap: 6px;
+  overflow: hidden;
+  font-size: 17px;
+  color: var(--muted);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.search__example {
+  display: inline-block;
+  color: #9aa8c0;
+}
+
+.search__example::before { content: "«"; }
+.search__example::after { content: "»"; }
+
+/* приклад виїжджає знизу і йде вгору */
+.search-example-enter-active,
+.search-example-leave-active {
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+
+.search-example-enter-from {
+  opacity: 0;
+  transform: translateY(80%);
+}
+
+.search-example-leave-to {
+  opacity: 0;
+  transform: translateY(-80%);
+}
+
+.search__divider {
+  align-self: stretch;
+  width: 1px;
+  margin: 8px 0;
+  background: var(--line);
+}
+
+.search__city {
+  flex: 0 0 150px;
+  min-width: 0;
+  padding: 12px 8px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--navy);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+
+.search__btn {
+  flex-shrink: 0;
+}
+
+/* ---------- 7в. Живі підказки під пошуком ---------- */
+.suggest {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  padding: 6px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  box-shadow: 0 18px 40px rgba(11, 42, 91, 0.16);
+}
+
+.suggest__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+
+.suggest__item--active {
+  background: var(--sky);
+}
+
+.suggest__thumb {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--sky);
+  font-size: 20px;
+}
+
+.suggest__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.suggest__info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.suggest__title {
+  overflow: hidden;
+  font-weight: 600;
+  color: var(--navy);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* збіг із запитом */
+.suggest__mark {
+  padding: 0 1px;
+  color: var(--blue);
+  background: rgba(25, 195, 230, 0.2);
+  border-radius: 3px;
+}
+
+.suggest__meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.suggest__price {
+  flex-shrink: 0;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.suggest__item--all {
+  justify-content: center;
+  margin-top: 4px;
+  padding: 10px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 var(--radius-s) var(--radius-s);
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.suggest__item--empty {
+  justify-content: center;
+  padding: 14px;
+  color: var(--muted);
+  cursor: default;
+}
+
+/* ---------- 7г. Популярні запити і статистика ---------- */
+.hero__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.hero__chips-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.chip {
+  padding: 5px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--blue);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.chip:hover {
+  background: var(--sky);
+  border-color: var(--blue);
+}
+
+.hero__stat {
+  margin-top: 18px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.hero__stat .rolling-number {
+  font-weight: 800;
+  color: var(--navy);
+}
+
 /* ---------- 8. Як це працює (кроки — тут нумерація доречна) ---------- */
 .steps {
   display: grid;
@@ -1413,6 +1704,7 @@ textarea.input--short {
   .categories  { grid-template-columns: repeat(2, 1fr); }
   .hero__inner { grid-template-columns: 1fr; }
   .hero__stack { display: none; }
+  .hero__text  { margin-bottom: 24px; }
   /* minmax(0, 1fr) замість 1fr: колонка не розширюється ширше екрана
      через «негнучкий» вміст (поле вибору файлу, довгі слова) */
   .create,
@@ -1446,6 +1738,13 @@ textarea.input--short {
   .form__row     { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .choices       { flex-direction: column; }
   .toolbar__select { flex: 1 1 100%; }
+  /* пошук у два рядки: поле зверху, місто й кнопка під ним */
+  .search        { flex-wrap: wrap; gap: 6px; }
+  .search__field { flex-basis: 100%; border-bottom: 1px solid var(--line); }
+  .search__divider { display: none; }
+  .search__city  { flex: 1 1 auto; }
+  .search__input,
+  .search__placeholder { font-size: 16px; }
   .footer__inner { flex-direction: column; text-align: center; }
   .section       { padding: 56px 0; }
   .hero          { padding: 56px 0; }
@@ -1469,4 +1768,5 @@ textarea.input--short {
 /* повага до налаштувань користувача щодо анімацій */
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
+  .mini-card { animation: none; }
 }
