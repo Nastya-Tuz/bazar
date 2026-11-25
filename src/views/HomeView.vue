@@ -2,11 +2,14 @@
 import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCatalogStore } from '@/stores/catalog'
+import { useCartStore } from '@/stores/cart'
 import { CATEGORIES, categoryIcon } from '@/data/categories'
 import { formatPrice, pluralize, pluralWord } from '@/utils/format'
 import HeroSearch from '@/components/HeroSearch.vue'
+import ProductCard from '@/components/ProductCard.vue'
 
 const catalog = useCatalogStore()
+const cart = useCartStore()
 const router = useRouter()
 
 onMounted(() => catalog.load())
@@ -55,6 +58,12 @@ function countText(name) {
   if (!n) return 'поки порожньо'
   return pluralize(n, { one: 'оголошення', few: 'оголошення', many: 'оголошень' })
 }
+
+// ===== СВІЖІ ОГОЛОШЕННЯ =====
+// вісім найновіших (власні оголошення з форми теж потрапляють сюди)
+const freshProducts = computed(() =>
+  [...catalog.products].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 8),
+)
 
 const steps = [
   {
@@ -157,6 +166,40 @@ const steps = [
           <span class="category__name">{{ cat.name }}</span>
           <span class="category__count">{{ countText(cat.name) }}</span>
         </RouterLink>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== СВІЖІ ОГОЛОШЕННЯ ===== -->
+  <section class="section">
+    <div class="container">
+      <div class="section__head">
+        <h2 class="section__title">Свіжі оголошення</h2>
+        <RouterLink to="/shop" class="section__more">Дивитись усі →</RouterLink>
+      </div>
+
+      <div v-if="catalog.isLoading" class="state" role="status">
+        <div class="state__spinner" aria-hidden="true" />
+        <p class="state__text">Завантажуємо оголошення…</p>
+      </div>
+
+      <div v-else-if="catalog.isError" class="state state--error" role="alert">
+        <div class="state__icon" aria-hidden="true">⚠️</div>
+        <p class="state__text">{{ catalog.error }}</p>
+        <button type="button" class="btn btn--primary" @click="catalog.load({ force: true })">
+          Спробувати ще раз
+        </button>
+      </div>
+
+      <!-- ті самі картки, що й у магазині: кошик, політ фото, стани кнопки -->
+      <div v-else class="grid grid--home">
+        <ProductCard
+          v-for="product in freshProducts"
+          :key="product.id"
+          :product="product"
+          :in-cart="cart.quantityOf(product.id)"
+          @add="cart.add"
+        />
       </div>
     </div>
   </section>

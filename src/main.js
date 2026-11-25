@@ -1,12 +1,13 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 
+// спільні стилі сайту (перенесені з першої лаби) — підключаємо першими,
+// щоб стилі компонентів (наприклад, кнопки «У кошик») ішли після них і мали перевагу
+import './assets/style.css'
+
 import App from './App.vue'
 import router from './router'
 import RollingNumber from './components/RollingNumber.vue'
-
-// спільні стилі сайту (перенесені з першої лаби)
-import './assets/style.css'
 
 const app = createApp(App)
 

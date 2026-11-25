@@ -712,6 +712,36 @@ textarea:focus-visible {
   75% { transform: translateY(-3px); }
 }
 
+/* ---------- 9а. Свіжі оголошення ---------- */
+/* заголовок секції з посиланням «Дивитись усі» праворуч */
+.section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 28px;
+}
+
+.section__head .section__title {
+  margin-bottom: 0;
+}
+
+.section__more {
+  font-weight: 700;
+  color: var(--blue);
+  white-space: nowrap;
+}
+
+.section__more:hover {
+  color: var(--blue-dark);
+}
+
+/* у сітці магазину є нижній відступ під футер, на головній він зайвий */
+.grid--home {
+  padding-bottom: 0;
+}
+
 /* ---------- 10. Заклик до дії внизу сторінки ---------- */
 .cta {
   padding: 56px 40px;
