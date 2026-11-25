@@ -3,7 +3,7 @@ import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCatalogStore } from '@/stores/catalog'
 import { CATEGORIES, categoryIcon } from '@/data/categories'
-import { formatPrice, pluralWord } from '@/utils/format'
+import { formatPrice, pluralize, pluralWord } from '@/utils/format'
 import HeroSearch from '@/components/HeroSearch.vue'
 
 const catalog = useCatalogStore()
@@ -38,6 +38,23 @@ const listingsWord = computed(() =>
 const citiesWord = computed(() =>
   pluralWord(catalog.cities.length, { one: 'місто', few: 'міста', many: 'міст' }),
 )
+
+// ===== КАТЕГОРІЇ =====
+// кількість оголошень у кожній категорії (власні оголошення теж рахуються)
+const categoryCounts = computed(() =>
+  catalog.products.reduce((acc, p) => {
+    acc[p.category] = (acc[p.category] ?? 0) + 1
+    return acc
+  }, {}),
+)
+
+function countText(name) {
+  // поки каталог вантажиться — нерозривний пробіл, щоб рядок не «стрибав»
+  if (catalog.status !== 'ready') return ' '
+  const n = categoryCounts.value[name] ?? 0
+  if (!n) return 'поки порожньо'
+  return pluralize(n, { one: 'оголошення', few: 'оголошення', many: 'оголошень' })
+}
 
 const steps = [
   {
@@ -120,24 +137,8 @@ const steps = [
     </div>
   </section>
 
-  <!-- ===== ЯК ЦЕ ПРАЦЮЄ ===== -->
+  <!-- ===== ЩО МОЖНА ЗНАЙТИ: кольорові кружечки категорій ===== -->
   <section class="section section--white">
-    <div class="container">
-      <h2 class="section__title">Як це працює</h2>
-      <p class="section__lead">Від ідеї до першої угоди — три простих кроки.</p>
-
-      <div class="steps">
-        <div v-for="(step, i) in steps" :key="step.title" class="step">
-          <div class="step__num">{{ i + 1 }}</div>
-          <h3 class="step__title">{{ step.title }}</h3>
-          <p class="step__text">{{ step.text }}</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== ЩО МОЖНА ЗНАЙТИ ===== -->
-  <section class="section">
     <div class="container">
       <h2 class="section__title">Що можна знайти на Базарі</h2>
       <p class="section__lead">Від техніки до одягу — оберіть категорію, яка вам до душі.</p>
@@ -150,9 +151,28 @@ const steps = [
           :to="{ path: '/shop', query: { category: cat.name } }"
           class="category"
         >
-          <div class="category__icon">{{ cat.icon }}</div>
-          <p class="category__name">{{ cat.name }}</p>
+          <span class="category__icon" :style="{ '--tint': cat.tint }" aria-hidden="true">
+            {{ cat.icon }}
+          </span>
+          <span class="category__name">{{ cat.name }}</span>
+          <span class="category__count">{{ countText(cat.name) }}</span>
         </RouterLink>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ЯК ЦЕ ПРАЦЮЄ ===== -->
+  <section class="section section--white">
+    <div class="container">
+      <h2 class="section__title">Як це працює</h2>
+      <p class="section__lead">Від ідеї до першої угоди — три простих кроки.</p>
+
+      <div class="steps">
+        <div v-for="(step, i) in steps" :key="step.title" class="step">
+          <div class="step__num">{{ i + 1 }}</div>
+          <h3 class="step__title">{{ step.title }}</h3>
+          <p class="step__text">{{ step.text }}</p>
+        </div>
       </div>
     </div>
   </section>
