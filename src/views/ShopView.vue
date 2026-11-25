@@ -1,10 +1,83 @@
 <script setup>
-import { onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { refDebounced } from '@vueuse/core'
 import { useCatalogStore } from '@/stores/catalog'
-import { CATEGORY_NAMES } from '@/data/categories'
+import { pluralize } from '@/utils/format'
 import ProductCard from '@/components/ProductCard.vue'
+import CatalogToolbar from '@/components/CatalogToolbar.vue'
+import EmptyState from '@/components/EmptyState.vue'
 
 const catalog = useCatalogStore()
+const route = useRoute()
+const router = useRouter()
+
+// ===== ФІЛЬТРИ =====
+// стартові значення беремо з адреси (#/shop?category=Авто), щоб працювали
+// посилання з головної та кнопка «назад»
+const search = ref(route.query.q ?? '')
+const category = ref(route.query.category ?? '')
+const sort = ref(route.query.sort ?? 'new')
+
+// пошук спрацьовує через 250 мс після останнього натискання клавіші
+const debouncedSearch = refDebounced(search, 250)
+
+// фільтрація за категорією та назвою — лише через computed, без перезавантаження
+const filtered = computed(() => {
+  const query = debouncedSearch.value.trim().toLowerCase()
+  return catalog.products.filter(
+    (p) =>
+      (!category.value || p.category === category.value) &&
+      (!query || p.title.toLowerCase().includes(query)),
+  )
+})
+
+// сортування — окремий computed поверх відфільтрованого списку
+const visible = computed(() => {
+  const list = [...filtered.value]
+  switch (sort.value) {
+    case 'price-asc':
+      return list.sort((a, b) => a.price - b.price)
+    case 'price-desc':
+      return list.sort((a, b) => b.price - a.price)
+    case 'title':
+      return list.sort((a, b) => a.title.localeCompare(b.title, 'uk'))
+    default:
+      return list.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+  }
+})
+
+const resultsText = computed(
+  () =>
+    'Знайдено ' +
+    pluralize(visible.value.length, { one: 'оголошення', few: 'оголошення', many: 'оголошень' }),
+)
+
+const hasFilters = computed(() => Boolean(search.value || category.value))
+
+function resetFilters() {
+  search.value = ''
+  category.value = ''
+}
+
+// фільтри → адреса сторінки (replace, щоб не засмічувати історію)
+watch([debouncedSearch, category, sort], ([q, cat, s]) => {
+  const query = {}
+  if (q) query.q = q
+  if (cat) query.category = cat
+  if (s !== 'new') query.sort = s
+  router.replace({ query })
+})
+
+// адреса → фільтри (наприклад, клік по «Магазин» у шапці скидає фільтри)
+watch(
+  () => route.query,
+  (q) => {
+    if ((q.q ?? '') !== debouncedSearch.value) search.value = q.q ?? ''
+    category.value = q.category ?? ''
+    sort.value = q.sort ?? 'new'
+  },
+)
 
 onMounted(() => catalog.load())
 </script>
@@ -17,19 +90,7 @@ onMounted(() => catalog.load())
       <p class="page-head__text">Свіжі оголошення від користувачів Базару.</p>
     </div>
 
-    <!-- пошук і фільтр -->
-    <div class="toolbar">
-      <input
-        class="input toolbar__search"
-        type="search"
-        placeholder="Пошук товару"
-        aria-label="Пошук товару"
-      >
-      <select class="input toolbar__select" aria-label="Категорія">
-        <option value="">Усі категорії</option>
-        <option v-for="name in CATEGORY_NAMES" :key="name">{{ name }}</option>
-      </select>
-    </div>
+    <CatalogToolbar v-model:search="search" v-model:category="category" v-model:sort="sort" />
 
     <!-- стан: завантаження -->
     <div v-if="catalog.isLoading" class="state" role="status">
@@ -47,9 +108,27 @@ onMounted(() => catalog.load())
       </button>
     </div>
 
-    <!-- сітка карток -->
-    <section v-else class="grid">
-      <ProductCard v-for="product in catalog.products" :key="product.id" :product="product" />
-    </section>
+    <!-- стан: за фільтрами нічого не знайдено -->
+    <EmptyState
+      v-else-if="visible.length === 0"
+      icon="🔍"
+      title="Нічого не знайдено"
+      text="Спробуйте іншу назву або оберіть усі категорії."
+    >
+      <button v-if="hasFilters" type="button" class="btn btn--ghost" @click="resetFilters">
+        Скинути фільтри
+      </button>
+    </EmptyState>
+
+    <template v-else>
+      <p class="results" aria-live="polite">
+        {{ resultsText }}
+      </p>
+
+      <!-- сітка карток -->
+      <section class="grid">
+        <ProductCard v-for="product in visible" :key="product.id" :product="product" />
+      </section>
+    </template>
   </div>
 </template>

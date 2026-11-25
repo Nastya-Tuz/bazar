@@ -16,3 +16,11 @@ export function assetUrl(path) {
   if (!path || /^(data:|https?:)/.test(path)) return path
   return import.meta.env.BASE_URL + path.replace(/^\//, '')
 }
+
+// українські форми множини: 1 оголошення, 3 оголошення, 5 оголошень
+const pluralRules = new Intl.PluralRules('uk-UA')
+
+export function pluralize(count, forms) {
+  const rule = pluralRules.select(count)
+  return `${count} ${forms[rule] ?? forms.many}`
+}
