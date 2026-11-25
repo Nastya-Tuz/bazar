@@ -1153,6 +1153,75 @@ textarea.input {
   color: #c0392b;
 }
 
+/* ---------- 26. Помилки у формах ---------- */
+.field--invalid .input {
+  border-color: #d64545;
+  background: #fff6f6;
+}
+
+.field__error {
+  font-size: 13px;
+  font-weight: 600;
+  color: #c0392b;
+}
+
+.field__hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* фото, обране у формі оголошення */
+.upload--filled {
+  padding: 12px;
+  border-style: solid;
+}
+
+.upload__preview {
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+  border-radius: var(--radius-s);
+}
+
+.upload__remove {
+  margin-top: 10px;
+  padding: 0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #c0392b;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.notice__link {
+  display: inline-block;
+  text-decoration: underline;
+}
+
+/* плашка «Ваше» на власних оголошеннях */
+.card__badge--own {
+  background: var(--cyan);
+  color: var(--white);
+}
+
+/* кнопка небезпечної дії (зняти оголошення) */
+.btn--danger {
+  background: transparent;
+  color: #c0392b;
+  border-color: #f3b4b4;
+}
+
+.btn--danger:hover {
+  background: #fff0f0;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 /* ==========================================================
    АДАПТИВ
    ========================================================== */

@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useCatalogStore } from '@/stores/catalog'
 import { useCartStore } from '@/stores/cart'
 import { categoryIcon } from '@/data/categories'
@@ -12,6 +13,7 @@ const props = defineProps({
 
 const catalog = useCatalogStore()
 const cart = useCartStore()
+const router = useRouter()
 const product = computed(() => catalog.getById(props.id))
 
 const published = computed(() =>
@@ -22,6 +24,13 @@ const published = computed(() =>
       })
     : '',
 )
+
+// власне оголошення можна зняти з публікації
+function removeOwn() {
+  cart.remove(props.id)
+  catalog.removeListing(props.id)
+  router.push('/shop')
+}
 
 onMounted(() => catalog.load())
 </script>
@@ -73,6 +82,7 @@ onMounted(() => catalog.load())
           <li><b>Місто:</b> {{ product.city }}</li>
           <li><b>Стан:</b> {{ CONDITION_LABELS[product.condition] }}</li>
           <li><b>Опубліковано:</b> {{ published }}</li>
+          <li v-if="product.phone"><b>Телефон:</b> {{ product.phone }}</li>
         </ul>
         <p class="product__text">{{ product.description }}</p>
 
@@ -83,6 +93,9 @@ onMounted(() => catalog.load())
           <RouterLink v-if="cart.quantityOf(product.id)" to="/cart" class="btn btn--ghost">
             У кошику: {{ cart.quantityOf(product.id) }} — перейти
           </RouterLink>
+          <button v-if="product.own" type="button" class="btn btn--danger" @click="removeOwn">
+            Зняти з публікації
+          </button>
         </div>
       </div>
     </article>

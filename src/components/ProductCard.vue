@@ -38,7 +38,8 @@ const srcset = computed(() =>
         loading="lazy"
       >
       <span v-else>{{ categoryIcon(product.category) }}</span>
-      <span v-if="product.condition === 'new'" class="card__badge">Новий</span>
+      <span v-if="product.own" class="card__badge card__badge--own">Ваше</span>
+      <span v-else-if="product.condition === 'new'" class="card__badge">Новий</span>
       <span v-if="inCart" class="card__badge card__badge--cart">У кошику: {{ inCart }}</span>
     </RouterLink>
 
