@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted } from 'vue'
 import { useCatalogStore } from '@/stores/catalog'
+import { useCartStore } from '@/stores/cart'
 import { categoryIcon } from '@/data/categories'
 import { formatPrice, CONDITION_LABELS } from '@/utils/format'
 
@@ -10,6 +11,7 @@ const props = defineProps({
 })
 
 const catalog = useCatalogStore()
+const cart = useCartStore()
 const product = computed(() => catalog.getById(props.id))
 
 const published = computed(() =>
@@ -73,6 +75,15 @@ onMounted(() => catalog.load())
           <li><b>Опубліковано:</b> {{ published }}</li>
         </ul>
         <p class="product__text">{{ product.description }}</p>
+
+        <div class="product__actions">
+          <button type="button" class="btn btn--primary" @click="cart.add(product)">
+            {{ cart.quantityOf(product.id) ? 'Додати ще одну' : 'Додати в кошик' }}
+          </button>
+          <RouterLink v-if="cart.quantityOf(product.id)" to="/cart" class="btn btn--ghost">
+            У кошику: {{ cart.quantityOf(product.id) }} — перейти
+          </RouterLink>
+        </div>
       </div>
     </article>
   </div>

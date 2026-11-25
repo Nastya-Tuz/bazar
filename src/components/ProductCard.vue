@@ -3,10 +3,15 @@ import { computed } from 'vue'
 import { categoryIcon } from '@/data/categories'
 import { formatPrice, CONDITION_LABELS } from '@/utils/format'
 
-// картка товару: дані приходять через props
+// картка товару: дані приходять через props, а натискання кнопки
+// передається батьківській сторінці подією add — сама картка про кошик не знає
 const props = defineProps({
   product: { type: Object, required: true },
+  // скільки штук уже в кошику (0 — немає)
+  inCart: { type: Number, default: 0 },
 })
+
+const emit = defineEmits(['add'])
 
 const link = computed(() => ({ name: 'product', params: { id: props.product.id } }))
 
@@ -34,6 +39,7 @@ const srcset = computed(() =>
       >
       <span v-else>{{ categoryIcon(product.category) }}</span>
       <span v-if="product.condition === 'new'" class="card__badge">Новий</span>
+      <span v-if="inCart" class="card__badge card__badge--cart">У кошику: {{ inCart }}</span>
     </RouterLink>
 
     <div class="card__body">
@@ -44,7 +50,14 @@ const srcset = computed(() =>
       <p class="card__meta">{{ product.city }} · {{ CONDITION_LABELS[product.condition] }}</p>
       <div class="card__footer">
         <span class="card__price">{{ formatPrice(product.price) }}</span>
-        <RouterLink :to="link" class="btn btn--primary btn--small">Детальніше</RouterLink>
+        <button
+          type="button"
+          class="btn btn--primary btn--small"
+          :aria-label="`Додати в кошик: ${product.title}`"
+          @click="emit('add', product)"
+        >
+          {{ inCart ? 'Ще одну' : 'У кошик' }}
+        </button>
       </div>
     </div>
   </article>

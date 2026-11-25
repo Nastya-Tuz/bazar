@@ -3,12 +3,14 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { refDebounced } from '@vueuse/core'
 import { useCatalogStore } from '@/stores/catalog'
+import { useCartStore } from '@/stores/cart'
 import { pluralize } from '@/utils/format'
 import ProductCard from '@/components/ProductCard.vue'
 import CatalogToolbar from '@/components/CatalogToolbar.vue'
 import EmptyState from '@/components/EmptyState.vue'
 
 const catalog = useCatalogStore()
+const cart = useCartStore()
 const route = useRoute()
 const router = useRouter()
 
@@ -127,7 +129,13 @@ onMounted(() => catalog.load())
 
       <!-- сітка карток -->
       <section class="grid">
-        <ProductCard v-for="product in visible" :key="product.id" :product="product" />
+        <ProductCard
+          v-for="product in visible"
+          :key="product.id"
+          :product="product"
+          :in-cart="cart.quantityOf(product.id)"
+          @add="cart.add"
+        />
       </section>
     </template>
   </div>
