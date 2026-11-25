@@ -1,5 +1,6 @@
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { flyToCart } from '@/composables/flyToCart'
 import { useRouter } from 'vue-router'
 import { useCatalogStore } from '@/stores/catalog'
 import { useCartStore } from '@/stores/cart'
@@ -32,6 +33,16 @@ function removeOwn() {
   router.push('/shop')
 }
 
+// додали в кошик — велике фото товару летить до значка кошика
+const imageBox = ref(null)
+watch(
+  () => cart.quantityOf(props.id),
+  (now, before) => {
+    if (now <= before || !imageBox.value) return
+    flyToCart(imageBox.value.querySelector('img') ?? imageBox.value)
+  },
+)
+
 onMounted(() => catalog.load())
 </script>
 
@@ -63,7 +74,7 @@ onMounted(() => catalog.load())
 
     <!-- ===== СТОРІНКА ТОВАРУ ===== -->
     <article v-else class="product">
-      <div class="product__img">
+      <div ref="imageBox" class="product__img">
         <img
           v-if="product.image"
           :src="product.image"

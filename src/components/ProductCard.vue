@@ -1,5 +1,6 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { flyToCart } from '@/composables/flyToCart'
 import { categoryIcon } from '@/data/categories'
 import { formatPrice, CONDITION_LABELS } from '@/utils/format'
 
@@ -21,12 +22,23 @@ const srcset = computed(() =>
     ? `${props.product.imageSmall} 400w, ${props.product.image} 800w`
     : undefined,
 )
+
+// товар додали в кошик (кількість зросла) — фото летить до значка кошика
+const imageBox = ref(null)
+watch(
+  () => props.inCart,
+  (now, before) => {
+    if (now <= before || !imageBox.value) return
+    const box = imageBox.value.$el
+    flyToCart(box.querySelector('img') ?? box)
+  },
+)
 </script>
 
 <template>
   <article class="card">
     <!-- блок із зображенням; без фото — емодзі категорії, як у першій лабі -->
-    <RouterLink :to="link" class="card__img" tabindex="-1" aria-hidden="true">
+    <RouterLink ref="imageBox" :to="link" class="card__img" tabindex="-1" aria-hidden="true">
       <img
         v-if="product.image"
         :src="product.image"
