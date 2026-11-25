@@ -1,0 +1,40 @@
+# збірка сайту й публікація готових файлів у гілку deploy
+# (з неї сервер bazar.kestrel-nrg.com забирає статику; GitHub Pages не використовується)
+name: Збірка та публікація
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Встановлення залежностей
+        run: npm ci
+
+      - name: Збірка
+        run: npm run build
+
+      - name: Публікація dist/ у гілку deploy
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: deploy
+          force_orphan: true

@@ -1,44 +1,127 @@
-# bazar
+# Базар — маркетплейс оголошень на Vue 3
 
-This template should help get you started developing with Vue 3 in Vite.
+Лабораторна робота з веб-технологій: статичний сайт-маркетплейс «Базар» із першої лаби
+(HTML + CSS) переписано як односторінковий застосунок на **Vue 3 + Vite** з каталогом товарів,
+кошиком, оформленням замовлення та робочою формою оголошення. Дизайн, кольори, шрифт Onest
+і БЕМ-подібні класи (`header__inner`, `card__body`, `btn--primary`…) збережено з першої лаби.
 
-## Recommended IDE Setup
+Сайт: <https://bazar.kestrel-nrg.com>
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+![Сторінка магазину](docs/screenshot.png)
 
-## Recommended Browser Setup
+## Запуск
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+Потрібен Node.js 20.19 або новіший.
 
 ```sh
 npm install
+npm run dev       # режим розробки: http://localhost:5173
+npm run build     # збірка в теку dist/
+npm run preview   # перегляд зібраної версії
+npm run lint      # перевірка коду (oxlint + eslint)
 ```
 
-### Compile and Hot-Reload for Development
+## Сторінки
 
-```sh
-npm run dev
+| Адреса       | Сторінка                                           |
+| ------------ | -------------------------------------------------- |
+| `#/`         | Головна: опис, «Як це працює», категорії, заклик   |
+| `#/shop`     | Магазин: пошук, фільтр, сортування, картки товарів |
+| `#/product/:id` | Сторінка товару                                 |
+| `#/create`   | Нове оголошення                                    |
+| `#/cart`     | Кошик із промокодом                                |
+| `#/checkout` | Оформлення замовлення                              |
+
+Маршрутизатор працює в hash-режимі (`#/shop`), тому сайт відкривається з будь-якого статичного
+сервера без налаштування переписування адрес.
+
+## Як виконано вимоги
+
+| Вимога | Як зроблено | Файли |
+| --- | --- | --- |
+| Каталог ≥ 8 товарів, дані через `fetch`, стани завантаження й помилки | 16 товарів (назва, ціна, фото, категорія, місто, стан) у `public/products.json`; Pinia-сховище завантажує їх через `fetch`, має стани `loading` / `ready` / `error` і кнопку «Спробувати ще раз» | `public/products.json`, `src/stores/catalog.js`, `src/views/ShopView.vue` |
+| Фільтр за категорією і пошук за назвою через `computed` | `filtered` і `visible` — computed-властивості; пошук із затримкою 250 мс (`refDebounced`), фільтри дублюються в адресі (`?category=…&q=…`) | `src/views/ShopView.vue`, `src/components/CatalogToolbar.vue` |
+| Кошик: додати, змінити кількість, видалити; лічильник і сума оновлюються одразу | Pinia-сховище `cart` з діями `add`, `increment`, `decrement`, `remove`, `clear` і computed `count`, `subtotal`, `discount`, `total`; лічильник у шапці | `src/stores/cart.js`, `src/components/AppHeader.vue`, `src/views/CartView.vue` |
+| Щонайменше два власні компоненти (props + emit) | `ProductCard` (props `product`, `inCart`; подія `add`), `CartItem` (props `item`; події `increment`, `decrement`, `remove`), `QtyStepper`, `CatalogToolbar` (`v-model:search` / `category` / `sort`), `PromoForm`, `PhotoUpload`, `CartSummary`, `EmptyState`, `FormField` | `src/components/` |
+| Кошик зберігається в localStorage через `watch` | `watch([items, promoCode], …, { deep: true })` записує кошик після кожної зміни; при старті дані читаються й перевіряються; зміни з іншої вкладки підхоплюються | `src/stores/cart.js` |
+| Окремі повідомлення для порожнього кошика і «нічого не знайдено» | компонент `EmptyState` з різним текстом і кнопками: «Кошик порожній» / «Нічого не знайдено» + «Скинути фільтри» | `src/views/CartView.vue`, `src/views/ShopView.vue` |
+| Адаптивність, без горизонтальної прокрутки на 320–375 px | медіазапити першої лаби (960 і 640 px) доповнено правилами для нових блоків і окремим запитом для 320–400 px; шапка на телефоні у два рядки | `src/assets/style.css` (розділ «АДАПТИВ») |
+
+### Додаткові завдання
+
+- **Оформлення замовлення з валідацією** — vee-validate + zod: ім’я та прізвище, телефон
+  (`+380 XX XXX XX XX`), email, спосіб доставки (поля адреси залежать від нього), оплата,
+  згода з умовами. Помилки показуються після виходу з поля, курсор переходить до першого
+  неправильного поля (`src/views/CheckoutView.vue`, `src/utils/validation.js`).
+- **Сортування** — спочатку нові, дешевші, дорожчі, за назвою (`src/views/ShopView.vue`).
+- **Промокоди** — знижка у відсотках або фіксована сума, з мінімальною сумою замовлення;
+  код зберігається разом із кошиком (`src/data/promo.js`, `src/components/PromoForm.vue`).
+- **Робоча форма «Оголошення»** — перевірка полів (vee-validate + zod), фото зменшується
+  в браузері до 640 px; нове оголошення одразу з’являється в магазині й зберігається в
+  localStorage, власне оголошення можна зняти з публікації (`src/views/CreateView.vue`,
+  `src/stores/catalog.js`, `src/components/PhotoUpload.vue`).
+- Сторінка товару, фото у двох розмірах (`srcset` 400 / 800 px), лінива підвантажка сторінок.
+
+### Промокоди для перевірки
+
+| Код        | Знижка                        |
+| ---------- | ----------------------------- |
+| `BAZAR10`  | −10% на все замовлення        |
+| `KPI2026`  | −15% для замовлень від 1 000 ₴ |
+| `MINUS300` | −300 ₴ для замовлень від 2 000 ₴ |
+
+## Структура
+
+```
+public/
+  products.json        дані каталогу
+  img/                 фото товарів (800 і 400 px)
+src/
+  assets/style.css     стилі з першої лаби + нові блоки
+  components/          компоненти (картка, рядок кошика, форми…)
+  data/                категорії та промокоди
+  router/index.js      маршрути
+  stores/              Pinia: каталог і кошик
+  utils/               форматування цін, перевірка форм, обробка фото
+  views/               сторінки
 ```
 
-### Compile and Minify for Production
+## Бібліотеки
 
-```sh
-npm run build
-```
+- [Vue 3](https://vuejs.org/) 3.5, [Vite](https://vite.dev/) 8
+- [vue-router](https://router.vuejs.org/) 5 — сторінки
+- [Pinia](https://pinia.vuejs.org/) 4 — сховища каталогу й кошика
+- [VueUse](https://vueuse.org/) 14 — `refDebounced`, `useLocalStorage`, `useEventListener`
+- [vee-validate](https://vee-validate.logaretm.com/) 4 + [zod](https://zod.dev/) 3
+  (`@vee-validate/zod`) — перевірка форм
 
-### Lint with [ESLint](https://eslint.org/)
+## Публікація
 
-```sh
-npm run lint
-```
+`.github/workflows/deploy.yml`: після кожного push у `main` GitHub Actions виконує
+`npm ci && npm run build` (Node 22) і викладає вміст `dist/` у гілку `deploy`,
+звідки сервер забирає готову статику.
+
+## Фото
+
+Усі фото товарів — з [Unsplash](https://unsplash.com/) за
+[ліцензією Unsplash](https://unsplash.com/license) (безкоштовне використання), зменшені й
+обрізані до 4 : 3.
+
+| Товар | Автор |
+| --- | --- |
+| Навушники | [C D-X](https://unsplash.com/photos/PDX_a_82obo) |
+| Міський велосипед | [Chris Barbalis](https://unsplash.com/photos/Lpqg7ypu2B4) |
+| Книги | [Kimberly Farmer](https://unsplash.com/photos/lUaaKCUANVI) |
+| Крісло-мішок | [Anand Thakur](https://unsplash.com/photos/X4N4izJmHFQ) |
+| Кросівки | [Maksim Larin](https://unsplash.com/photos/NOpsC3nWTzY) |
+| Фотоапарат | [Hanson Lu](https://unsplash.com/photos/gGgoDJRD2WM) |
+| Конструктор | [Xavi Cabrera](https://unsplash.com/photos/kn-UmDZQDjM) |
+| Гітара | [Harshveen Kalsi](https://unsplash.com/photos/kyCFXYIO0LA) |
+| Клавіатура | [Bruce](https://unsplash.com/photos/2BmIqyTdW-I) |
+| Джинсова куртка | [kemal alkan](https://unsplash.com/photos/_BDBEP0ePQc) |
+| Кавоварка | [Jakub Żerdzicki](https://unsplash.com/photos/A_90G6Ta56A) |
+| Настільна гра | [Nik Korba](https://unsplash.com/photos/3WceTBlUoMs) |
+| Самокат | [Kelly Sikkema](https://unsplash.com/photos/tRgJCEqnuSc) |
+| Намет | [Jesse Gardner](https://unsplash.com/photos/wTVr4HR4SBI) |
+| Монстера | [Pawel Czerwinski](https://unsplash.com/photos/MPfS0DmCFFE) |
+| Зимові шини | [Robert Laursoo](https://unsplash.com/photos/WHPOFFzY9gU) |
