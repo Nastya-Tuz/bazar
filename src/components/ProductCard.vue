@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { flyToCart } from '@/composables/flyToCart'
 import { categoryIcon } from '@/data/categories'
 import { formatPrice, CONDITION_LABELS } from '@/utils/format'
+import AddToCartButton from './AddToCartButton.vue'
 
 // картка товару: дані приходять через props, а натискання кнопки
 // передається батьківській сторінці подією add — сама картка про кошик не знає
@@ -63,14 +64,12 @@ watch(
       <p class="card__meta">{{ product.city }} · {{ CONDITION_LABELS[product.condition] }}</p>
       <div class="card__footer">
         <span class="card__price">{{ formatPrice(product.price) }}</span>
-        <button
-          type="button"
-          class="btn btn--primary btn--small"
+        <AddToCartButton
+          small
+          :label="inCart ? 'Ще одну' : 'У кошик'"
           :aria-label="`Додати в кошик: ${product.title}`"
-          @click="emit('add', product)"
-        >
-          {{ inCart ? 'Ще одну' : 'У кошик' }}
-        </button>
+          @add="emit('add', product)"
+        />
       </div>
     </div>
   </article>

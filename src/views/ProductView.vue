@@ -6,6 +6,7 @@ import { useCatalogStore } from '@/stores/catalog'
 import { useCartStore } from '@/stores/cart'
 import { categoryIcon } from '@/data/categories'
 import { formatPrice, CONDITION_LABELS } from '@/utils/format'
+import AddToCartButton from '@/components/AddToCartButton.vue'
 
 // id товару приходить з адреси #/product/:id (props: true у маршруті)
 const props = defineProps({
@@ -98,9 +99,11 @@ onMounted(() => catalog.load())
         <p class="product__text">{{ product.description }}</p>
 
         <div class="product__actions">
-          <button type="button" class="btn btn--primary" @click="cart.add(product)">
-            {{ cart.quantityOf(product.id) ? 'Додати ще одну' : 'Додати в кошик' }}
-          </button>
+          <AddToCartButton
+            :label="cart.quantityOf(product.id) ? 'Додати ще одну' : 'Додати в кошик'"
+            done-label="Додано в кошик"
+            @add="cart.add(product)"
+          />
           <RouterLink v-if="cart.quantityOf(product.id)" to="/cart" class="btn btn--ghost">
             У кошику: {{ cart.quantityOf(product.id) }} — перейти
           </RouterLink>

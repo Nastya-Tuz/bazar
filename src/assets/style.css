@@ -16,6 +16,7 @@
   --muted: #5f6f8c;     /* другорядний текст */
   --line: #d6e2f5;      /* рамки */
   --white: #ffffff;
+  --green: #12a150;     /* успіх: кнопка «Додано ✓» */
 
   --radius-s: 8px;
   --radius-m: 14px;
