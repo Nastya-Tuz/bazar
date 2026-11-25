@@ -1,11 +1,12 @@
 <script setup>
 import { CATEGORIES } from '@/data/categories'
+import { assetUrl } from '@/utils/format'
 
-// декоративна стопка карток у героя
+// декоративна стопка карток у героя — тепер зі справжніми фото товарів
 const heroCards = [
-  { icon: '🎧', title: 'Навушники', price: '1 200 ₴' },
-  { icon: '🚲', title: 'Міський велосипед', price: '6 500 ₴' },
-  { icon: '📚', title: 'Набір книг', price: '450 ₴' },
+  { image: 'img/headphones-400.jpg', title: 'Навушники', price: '1 200 ₴' },
+  { image: 'img/bicycle-400.jpg', title: 'Міський велосипед', price: '6 500 ₴' },
+  { image: 'img/books-400.jpg', title: 'Набір книг', price: '450 ₴' },
 ]
 
 const steps = [
@@ -43,7 +44,9 @@ const steps = [
       <!-- декоративна стопка карток -->
       <div class="hero__stack" aria-hidden="true">
         <div v-for="card in heroCards" :key="card.title" class="mini-card">
-          <div class="mini-card__icon">{{ card.icon }}</div>
+          <div class="mini-card__icon">
+            <img :src="assetUrl(card.image)" alt="" width="56" height="56">
+          </div>
           <div>
             <p class="mini-card__title">{{ card.title }}</p>
             <p class="mini-card__price">{{ card.price }}</p>

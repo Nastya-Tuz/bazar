@@ -28,7 +28,7 @@ defineProps({
         <dt>Знижка{{ promoCode ? ` (${promoCode})` : '' }}</dt>
         <dd>−{{ formatPrice(discount) }}</dd>
       </div>
-      <div class="summary__row">
+      <div class="summary__row summary__row--note">
         <dt>Доставка</dt>
         <dd>за тарифом перевізника</dd>
       </div>
