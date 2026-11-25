@@ -79,9 +79,9 @@ const links = [
           <circle cx="17" cy="20" r="1.5" fill="currentColor" />
         </svg>
         <span class="cart-link__label">Кошик</span>
-        <!-- key змінюється разом із числом → лічильник «підстрибує» -->
-        <span v-if="cart.count" :key="cart.count" class="cart-link__count">
-          {{ cart.count }}
+        <!-- число в лічильнику прокручується до нового значення -->
+        <span v-if="cart.count" class="cart-link__count">
+          <RollingNumber :value="cart.count" :currency="false" />
         </span>
       </RouterLink>
     </div>

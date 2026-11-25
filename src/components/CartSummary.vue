@@ -1,5 +1,5 @@
 <script setup>
-import { formatPrice, pluralize } from '@/utils/format'
+import { pluralize } from '@/utils/format'
 
 // підсумок замовлення: лише показує числа, які рахує сховище кошика
 defineProps({
@@ -22,11 +22,11 @@ defineProps({
     <dl class="summary__rows">
       <div class="summary__row">
         <dt>{{ pluralize(count, { one: 'товар', few: 'товари', many: 'товарів' }) }}</dt>
-        <dd>{{ formatPrice(subtotal) }}</dd>
+        <dd><RollingNumber :value="subtotal" /></dd>
       </div>
       <div v-if="discount" class="summary__row summary__row--discount">
         <dt>Знижка{{ promoCode ? ` (${promoCode})` : '' }}</dt>
-        <dd>−{{ formatPrice(discount) }}</dd>
+        <dd><RollingNumber :value="discount" prefix="−" /></dd>
       </div>
       <div class="summary__row summary__row--note">
         <dt>Доставка</dt>
@@ -34,7 +34,7 @@ defineProps({
       </div>
       <div class="summary__row summary__row--total">
         <dt>До сплати</dt>
-        <dd>{{ formatPrice(total) }}</dd>
+        <dd><RollingNumber :value="total" /></dd>
       </div>
     </dl>
 

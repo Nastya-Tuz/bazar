@@ -37,7 +37,7 @@ const link = computed(() => ({ name: 'product', params: { id: props.item.id } })
         @increment="emit('increment', item.id)"
         @decrement="emit('decrement', item.id)"
       />
-      <p class="cart-item__total">{{ formatPrice(lineTotal) }}</p>
+      <p class="cart-item__total"><RollingNumber :value="lineTotal" /></p>
       <button
         type="button"
         class="cart-item__remove"

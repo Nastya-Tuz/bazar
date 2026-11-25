@@ -22,7 +22,9 @@ const emit = defineEmits(['increment', 'decrement'])
     >
       −
     </button>
-    <span class="qty__value" aria-live="polite">{{ value }}</span>
+    <span class="qty__value" aria-live="polite">
+      <RollingNumber :value="value" :currency="false" />
+    </span>
     <button
       type="button"
       class="qty__btn"
