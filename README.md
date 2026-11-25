@@ -61,6 +61,14 @@ npm run lint      # перевірка коду (oxlint + eslint)
   localStorage, власне оголошення можна зняти з публікації (`src/views/CreateView.vue`,
   `src/stores/catalog.js`, `src/components/PhotoUpload.vue`).
 - Сторінка товару, фото у двох розмірах (`srcset` 400 / 800 px), лінива підвантажка сторінок.
+- **Анімації** (за налаштування «зменшити рух» вимикаються, числа змінюються миттєво):
+  - фото товару летить дугою до значка кошика, значок підстрибує
+    (Web Animations API, `src/composables/flyToCart.js`);
+  - кнопка «У кошик» зі станами: завантаження → зелене «Додано ✓»
+    (`src/components/AddToCartButton.vue`);
+  - лічильник кошика, суми рядків, знижка й підсумок прокручуються до нового значення
+    (NumberFlow, `src/components/RollingNumber.vue`);
+  - конфеті в кольорах сайту після оформлення замовлення (canvas-confetti, `src/utils/confetti.js`).
 
 ### Промокоди для перевірки
 
@@ -94,6 +102,8 @@ src/
 - [VueUse](https://vueuse.org/) 14 — `refDebounced`, `useLocalStorage`, `useEventListener`
 - [vee-validate](https://vee-validate.logaretm.com/) 4 + [zod](https://zod.dev/) 3
   (`@vee-validate/zod`) — перевірка форм
+- [NumberFlow](https://number-flow.barvian.me/) (`@number-flow/vue`) — числа, що прокручуються
+- [canvas-confetti](https://github.com/catdad/canvas-confetti) — конфеті
 
 ## Публікація
 
