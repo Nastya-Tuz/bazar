@@ -1849,6 +1849,17 @@ textarea.input--short {
   .category__icon { width: 64px; height: 64px; font-size: 30px; }
   .category__name { font-size: 13px; }
   .category__count { font-size: 12px; }
+  /* свіжі оголошення на телефоні — компактно у дві колонки, як на OLX */
+  .grid--home    { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid--home .card__body   { gap: 4px; padding: 12px; }
+  .grid--home .card__title  { font-size: 15px; }
+  .grid--home .card__meta   { font-size: 13px; }
+  .grid--home .card__footer { flex-direction: column; align-items: stretch; padding-top: 8px; }
+  .grid--home .card__price  { font-size: 17px; }
+  .grid--home .add-btn      { padding-inline: 8px; white-space: nowrap; }
+  .grid--home .card__badge  { top: 8px; padding: 1px 8px; font-size: 11px; }
+  .grid--home .card__badge:not(.card__badge--cart) { left: 8px; }
+  .grid--home .card__badge--cart { right: 8px; }
   .footer__inner { flex-direction: column; text-align: center; }
   .section       { padding: 56px 0; }
   .hero          { padding: 56px 0; }
@@ -1863,6 +1874,11 @@ textarea.input--short {
   .nav__link     { padding: 8px; }
   .nav__link--active::after { left: 8px; right: 8px; }
   .categories    { margin: 0 -16px; padding-inline: 16px; scroll-padding-inline: 16px; }
+  .grid--home .card__tag { font-size: 11px; }
+  /* на дуже вузькій картці дві плашки не вміщаються — лишаємо «У кошику» */
+  .grid--home .card__img:has(.card__badge--cart) .card__badge:not(.card__badge--cart) {
+    display: none;
+  }
   .hero__actions .btn { width: 100%; text-align: center; }
   .form          { padding: 18px 16px; }
   .cart-item     { grid-template-columns: 72px 1fr; padding: 12px; }
