@@ -38,3 +38,6 @@ jobs:
           publish_dir: ./dist
           publish_branch: deploy
           force_orphan: true
+          # службові коміти збірки підписує бот, а не той, хто зробив push
+          user_name: github-actions[bot]
+          user_email: 41898283+github-actions[bot]@users.noreply.github.com
