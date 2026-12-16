@@ -1,0 +1,25 @@
+{
+    "name": "nastya-tuz/bazar-api",
+    "description": "Базар: PHP API каталогу, промокодів і замовлень (PDO + SQLite)",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.2",
+        "ext-pdo": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "config": {
+        "process-timeout": 0
+    },
+    "scripts": {
+        "db": "@php bin/init-db.php",
+        "serve": "@php -S localhost:8000 -t public public/index.php",
+        "test": "@php tests/smoke.php"
+    }
+}

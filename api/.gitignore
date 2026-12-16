@@ -1,0 +1,4 @@
+# залежності Composer (генеруються: composer dump-autoload)
+/vendor/
+# локальна база SQLite (створюється: composer db)
+/var/
