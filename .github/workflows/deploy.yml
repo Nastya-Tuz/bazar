@@ -1,5 +1,5 @@
-# збірка сайту й публікація готових файлів у гілку deploy
-# (з неї сервер bazar.kestrel-nrg.com забирає статику; GitHub Pages не використовується)
+# перевірка API, збірка сайту й публікація готових файлів у гілку deploy
+# (з неї сервер bazar.kestrel-nrg.com забирає сайт і API; GitHub Pages не використовується)
 name: Збірка та публікація
 
 on:
@@ -20,6 +20,19 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # та сама версія PHP, що й на сервері
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_sqlite, mbstring
+          tools: composer
+
+      - name: Перевірка API (якщо тест не пройшов — публікації не буде)
+        working-directory: api
+        run: |
+          composer dump-autoload --optimize
+          composer test
+
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -30,6 +43,12 @@ jobs:
 
       - name: Збірка
         run: npm run build
+
+      - name: API поруч зі зібраним сайтом
+        run: |
+          mkdir dist/api
+          cd api
+          cp -r public src bin db vendor config.php composer.json ../dist/api/
 
       - name: Публікація dist/ у гілку deploy
         uses: peaceiris/actions-gh-pages@v4
