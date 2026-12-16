@@ -7,6 +7,7 @@ import { useCartStore } from '@/stores/cart'
 import { categoryIcon } from '@/data/categories'
 import { formatPrice, CONDITION_LABELS } from '@/utils/format'
 import AddToCartButton from '@/components/AddToCartButton.vue'
+import ProductCard from '@/components/ProductCard.vue'
 
 // id товару приходить з адреси #/product/:id (props: true у маршруті)
 const props = defineProps({
@@ -45,6 +46,22 @@ watch(
 )
 
 onMounted(() => catalog.load())
+
+// ===== СХОЖІ ОГОЛОШЕННЯ =====
+// GET /api/products/:id/related; це лише доповнення, тому якщо запит не вдався —
+// блок просто не показується
+const related = ref([])
+watch(
+  () => product.value && !product.value.own && product.value.id,
+  async (id) => {
+    related.value = []
+    if (!id) return
+    const list = await catalog.loadRelated(id).catch(() => [])
+    // поки чекали відповідь, могли відкрити інший товар
+    if (props.id === id) related.value = list
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
@@ -100,6 +117,7 @@ onMounted(() => catalog.load())
 
         <div class="product__actions">
           <AddToCartButton
+            v-if="!product.own"
             :label="cart.quantityOf(product.id) ? 'Додати ще одну' : 'Додати в кошик'"
             done-label="Додано в кошик"
             @add="cart.add(product)"
@@ -113,5 +131,18 @@ onMounted(() => catalog.load())
         </div>
       </div>
     </article>
+
+    <section v-if="related.length" class="related">
+      <h2 class="section__title">Схожі оголошення</h2>
+      <div class="grid">
+        <ProductCard
+          v-for="item in related"
+          :key="item.id"
+          :product="item"
+          :in-cart="cart.quantityOf(item.id)"
+          @add="cart.add"
+        />
+      </div>
+    </section>
   </div>
 </template>

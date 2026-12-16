@@ -12,8 +12,8 @@ const cart = useCartStore()
 const promoError = ref('')
 const promoMessage = ref('')
 
-function onApplyPromo(code) {
-  const result = cart.applyPromo(code)
+async function onApplyPromo(code) {
+  const result = await cart.applyPromo(code)
   promoError.value = result.ok ? '' : result.message
   promoMessage.value = result.ok ? result.message : ''
 }

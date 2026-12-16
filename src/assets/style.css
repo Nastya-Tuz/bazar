@@ -1237,6 +1237,11 @@ textarea.input {
   padding-bottom: 72px;
 }
 
+/* схожі оголошення під товаром */
+.related {
+  padding-bottom: 72px;
+}
+
 .product__img {
   display: grid;
   place-items: center;

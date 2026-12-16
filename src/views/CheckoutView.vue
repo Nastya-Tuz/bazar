@@ -3,6 +3,7 @@ import { ref, computed, nextTick } from 'vue'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { z } from 'zod'
+import { apiPost } from '@/api'
 import { useCartStore } from '@/stores/cart'
 import { formatPrice } from '@/utils/format'
 import { phoneSchema, lazyValidation } from '@/utils/validation'
@@ -63,7 +64,7 @@ const schema = toTypedSchema(
     }),
 )
 
-const { defineField, errors, values, handleSubmit } = useForm({
+const { defineField, errors, values, handleSubmit, setErrors, isSubmitting } = useForm({
   validationSchema: schema,
   initialValues: {
     name: '',
@@ -99,24 +100,60 @@ const addressPlaceholder = computed(() =>
 // оформлене замовлення (після нього показуємо подяку замість форми)
 const order = ref(null)
 
+// помилка, що не належить жодному полю (кошик, промокод, немає зв'язку)
+const formError = ref('')
+
+async function focusFirstError() {
+  await nextTick()
+  document.querySelector('.form [aria-invalid="true"]')?.focus()
+}
+
+// сервер не прийняв замовлення: помилки полів — біля полів, решта — над кнопкою
+function showServerError(e) {
+  if (e.status !== 422 || !e.data?.errors) {
+    formError.value = 'Не вдалося надіслати замовлення. Кошик збережено — спробуйте ще раз.'
+    return
+  }
+  const { customer, items, promo, ...fields } = e.data.errors
+  setErrors({ ...fields, ...(customer && { name: customer }) })
+  formError.value = [items, promo].filter(Boolean).join('. ')
+  focusFirstError()
+}
+
 const onSubmit = handleSubmit(
-  (data) => {
+  async (data) => {
+    formError.value = ''
+    let saved
+    try {
+      // надсилаємо лише id і кількість: ціни, знижку й суму сервер рахує сам, з бази
+      saved = await apiPost('/orders', {
+        customer: data.name,
+        phone: data.phone,
+        email: data.email,
+        delivery: data.delivery,
+        city: data.city,
+        address: data.address,
+        payment: data.payment,
+        comment: data.comment,
+        items: cart.items.map(({ id, qty }) => ({ id, qty })),
+        promo: cart.promoCode,
+      })
+    } catch (e) {
+      showServerError(e)
+      return
+    }
+
     order.value = {
-      number: `BZ-${Date.now().toString().slice(-6)}`,
+      number: saved.id,
       name: data.name.split(/\s+/)[0],
-      email: data.email,
-      total: cart.total,
-      count: cart.count,
+      total: saved.total,
     }
     cart.clear()
     window.scrollTo({ top: 0, behavior: 'smooth' })
     // святковий залп конфеті на екрані подяки
     celebrate()
   },
-  async () => {
-    await nextTick()
-    document.querySelector('.form [aria-invalid="true"]')?.focus()
-  },
+  focusFirstError,
 )
 
 function a11y(field) {
@@ -138,8 +175,8 @@ function a11y(field) {
     <EmptyState
       v-if="order"
       icon="✅"
-      :title="`Дякуємо, ${order.name}! Замовлення ${order.number} прийнято`"
-      :text="`Сума до сплати — ${formatPrice(order.total)}. Підтвердження надіслано на ${order.email}, продавці зв’яжуться з вами телефоном.`"
+      :title="`Дякуємо, ${order.name}! Замовлення № ${order.number} прийнято`"
+      :text="`Сума до сплати — ${formatPrice(order.total)}. Це навчальний проєкт: замовлення збережено в базі, але товар ніхто не надішле.`"
     >
       <RouterLink to="/shop" class="btn btn--primary">Повернутися до магазину</RouterLink>
     </EmptyState>
@@ -270,8 +307,15 @@ function a11y(field) {
           <p v-if="errors.agree" id="agree-error" class="field__error">{{ errors.agree }}</p>
         </div>
 
-        <button type="submit" class="btn btn--primary">
-          Підтвердити замовлення на {{ formatPrice(cart.total) }}
+        <p class="form__note">
+          Це навчальний проєкт: дані форми зберігаються в базі сайту, тож справжні телефон і адресу
+          краще не вказувати.
+        </p>
+        <p v-if="formError" class="field__error" role="alert">{{ formError }}</p>
+
+        <button type="submit" class="btn btn--primary" :disabled="isSubmitting">
+          <template v-if="isSubmitting">Надсилаємо…</template>
+          <template v-else>Підтвердити замовлення на {{ formatPrice(cart.total) }}</template>
         </button>
       </form>
 

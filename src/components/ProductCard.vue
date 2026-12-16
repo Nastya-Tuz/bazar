@@ -64,7 +64,12 @@ watch(
       <p class="card__meta">{{ product.city }} · {{ CONDITION_LABELS[product.condition] }}</p>
       <div class="card__footer">
         <span class="card__price">{{ formatPrice(product.price) }}</span>
+        <!-- власне оголошення купити не можна -->
+        <RouterLink v-if="product.own" :to="link" class="btn btn--ghost btn--small">
+          Відкрити
+        </RouterLink>
         <AddToCartButton
+          v-else
           small
           :label="inCart ? 'Ще одну' : 'У кошик'"
           :aria-label="`Додати в кошик: ${product.title}`"

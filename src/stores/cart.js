@@ -1,7 +1,8 @@
 import { ref, computed, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useEventListener } from '@vueuse/core'
-import { PROMO_CODES, calcDiscount } from '@/data/promo'
+import { apiGet } from '@/api'
+import { calcDiscount } from '@/utils/promo'
 import { formatPrice } from '@/utils/format'
 
 // найбільша кількість одного товару в кошику
@@ -14,11 +15,23 @@ function isValidItem(item) {
   return (
     item &&
     typeof item.id === 'string' &&
+    // власні оголошення (id з літери u) купити не можна: сервер про них не знає
+    !item.id.startsWith('u') &&
     typeof item.title === 'string' &&
     Number.isFinite(item.price) &&
     Number.isInteger(item.qty) &&
     item.qty >= 1 &&
     item.qty <= MAX_QTY
+  )
+}
+
+function isValidPromo(promo) {
+  return (
+    promo &&
+    typeof promo.code === 'string' &&
+    ['percent', 'fixed'].includes(promo.type) &&
+    Number.isFinite(promo.value) &&
+    Number.isFinite(promo.minTotal)
   )
 }
 
@@ -28,10 +41,10 @@ function readSaved() {
     const data = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
     return {
       items: Array.isArray(data?.items) ? data.items.filter(isValidItem) : [],
-      promoCode: PROMO_CODES[data?.promoCode] ? data.promoCode : '',
+      promo: isValidPromo(data?.promo) ? data.promo : null,
     }
   } catch {
-    return { items: [], promoCode: '' }
+    return { items: [], promo: null }
   }
 }
 
@@ -41,17 +54,17 @@ function readSaved() {
 export const useCartStore = defineStore('cart', () => {
   const saved = readSaved()
   const items = ref(saved.items)
-  // застосований промокод ('' — немає)
-  const promoCode = ref(saved.promoCode)
+  // застосований промокод — об'єкт від API (null — немає)
+  const promo = ref(saved.promo)
 
   // ===== ЗБЕРЕЖЕННЯ =====
   // будь-яка зміна кошика (додали, змінили кількість, видалили, ввели промокод)
   // → localStorage; deep: true — щоб спрацьовувало і на зміну qty всередині позиції
   watch(
-    [items, promoCode],
-    ([itemsValue, code]) => {
+    [items, promo],
+    ([itemsValue, promoValue]) => {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ items: itemsValue, promoCode: code }))
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ items: itemsValue, promo: promoValue }))
       } catch {
         // сховище недоступне (приватний режим, переповнення) — кошик працює й без нього
       }
@@ -64,7 +77,7 @@ export const useCartStore = defineStore('cart', () => {
     if (event.key !== STORAGE_KEY) return
     const fresh = readSaved()
     items.value = fresh.items
-    promoCode.value = fresh.promoCode
+    promo.value = fresh.promo
   })
 
   // кількість товарів (з урахуванням штук) — для лічильника в шапці
@@ -76,7 +89,7 @@ export const useCartStore = defineStore('cart', () => {
   const isEmpty = computed(() => items.value.length === 0)
 
   // ===== ПРОМОКОД =====
-  const promo = computed(() => PROMO_CODES[promoCode.value] ?? null)
+  const promoCode = computed(() => promo.value?.code ?? '')
   const discount = computed(() => calcDiscount(promo.value, subtotal.value))
   // підсумок до сплати — оновлюється одразу після будь-якої зміни
   const total = computed(() => subtotal.value - discount.value)
@@ -87,23 +100,33 @@ export const useCartStore = defineStore('cart', () => {
       : '',
   )
 
-  function applyPromo(raw) {
+  // чи існує код і яка в нього знижка — знає лише сервер
+  async function applyPromo(raw) {
     const code = raw.trim().toUpperCase()
     if (!code) return { ok: false, message: 'Введіть промокод' }
-    const found = PROMO_CODES[code]
-    if (!found) return { ok: false, message: 'Такого промокоду не існує' }
-    if (subtotal.value < (found.minTotal ?? 0)) {
+
+    let found
+    try {
+      found = await apiGet(`/promo-codes/${encodeURIComponent(code)}`)
+    } catch (e) {
+      return {
+        ok: false,
+        message: e.status === 404 ? e.message : 'Не вдалося перевірити промокод. Спробуйте ще раз',
+      }
+    }
+
+    if (subtotal.value < found.minTotal) {
       return {
         ok: false,
         message: `Цей промокод діє для замовлень від ${formatPrice(found.minTotal)}`,
       }
     }
-    promoCode.value = code
-    return { ok: true, message: `Промокод ${code} застосовано: ${found.label}` }
+    promo.value = found
+    return { ok: true, message: `Промокод ${found.code} застосовано: ${found.label}` }
   }
 
   function removePromo() {
-    promoCode.value = ''
+    promo.value = null
   }
 
   // ===== ДІЇ З ТОВАРАМИ =====
@@ -116,6 +139,7 @@ export const useCartStore = defineStore('cart', () => {
   }
 
   function add(product, qty = 1) {
+    if (product.own) return
     const item = find(product.id)
     if (item) {
       item.qty = Math.min(item.qty + qty, MAX_QTY)
@@ -150,7 +174,7 @@ export const useCartStore = defineStore('cart', () => {
   // повне очищення (кнопка в кошику або після оформлення замовлення)
   function clear() {
     items.value = []
-    promoCode.value = ''
+    promo.value = null
   }
 
   return {

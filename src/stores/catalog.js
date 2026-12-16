@@ -1,15 +1,26 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import { useLocalStorage } from '@vueuse/core'
+import { apiGet } from '@/api'
 import { assetUrl } from '@/utils/format'
 
 // ===== КАТАЛОГ ТОВАРІВ =====
-// товари лежать у public/products.json і підвантажуються через fetch
+// товари лежать у базі на сервері й приходять через API (GET /api/products)
+
+// шляхи до фото з API — відносні, додаємо до них адресу сайту
+function withImages(product) {
+  return {
+    ...product,
+    image: assetUrl(product.image),
+    imageSmall: assetUrl(product.imageSmall),
+  }
+}
+
 export const useCatalogStore = defineStore('catalog', () => {
   const loaded = ref([])
   // оголошення, додані користувачем через форму, — зберігаються в браузері
   const listings = useLocalStorage('bazar-listings', [])
-  // спільний список: спершу власні оголошення, далі товари з products.json
+  // спільний список: спершу власні оголошення, далі товари із сервера
   const products = computed(() => [...listings.value, ...loaded.value])
   // міста з оголошень (без повторів, за абеткою) — для фільтра й пошуку на головній
   const cities = computed(() =>
@@ -30,19 +41,19 @@ export const useCatalogStore = defineStore('catalog', () => {
     status.value = 'loading'
     error.value = ''
     try {
-      const response = await fetch(assetUrl('products.json'))
-      if (!response.ok) throw new Error(`сервер відповів ${response.status}`)
-      const data = await response.json()
-      loaded.value = data.map((p) => ({
-        ...p,
-        image: assetUrl(p.image),
-        imageSmall: assetUrl(p.imageSmall),
-      }))
+      const data = await apiGet('/products')
+      loaded.value = data.map(withImages)
       status.value = 'ready'
     } catch (e) {
       error.value = `Не вдалося завантажити товари (${e.message}).`
       status.value = 'error'
     }
+  }
+
+  // схожі товари для сторінки товару — добирає сервер
+  async function loadRelated(id) {
+    const data = await apiGet(`/products/${encodeURIComponent(id)}/related`)
+    return data.map(withImages)
   }
 
   function getById(id) {
@@ -84,6 +95,7 @@ export const useCatalogStore = defineStore('catalog', () => {
     isError,
     load,
     getById,
+    loadRelated,
     addListing,
     removeListing,
   }
